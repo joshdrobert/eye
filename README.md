@@ -75,3 +75,93 @@ Corneal power = spectacle power ÷ (1 − distance in mm × spectacle power ÷ 1
 [Evaluation of Ocular Residual Astigmatism in Eyes with Myopia and Myopic Astigmatism and Its Interaction with Other Forms of Astigmatism](https://pmc.ncbi.nlm.nih.gov/articles/PMC9762676/)
 
 [Further reading on PubMed](https://pubmed.ncbi.nlm.nih.gov/19278459/)
+
+## Additional measures
+
+### [Astigmatic power vectors](./power-vectors/)
+
+J0 = −C cos(2α) ÷ 2 and J45 = −C sin(2α) ÷ 2
+
+Minus cylinder (D): -2.0, Cylinder axis (°): 30.0 → 0.5 D · J0
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC9704684/) · [Related study](https://pmc.ncbi.nlm.nih.gov/articles/PMC6853724/)
+
+### [Keratometrical power](./k-radius/)
+
+337.5 ÷ radius in mm
+
+Anterior radius (mm): 7.5 → 45.0 D
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC11902320/) · [Related study](https://pmc.ncbi.nlm.nih.gov/articles/PMC6849235/)
+
+### [Induced astigmatism](./sia/)
+
+√(pre² + post² − 2 × pre × post × cos[2 × axis difference])
+
+Preoperative magnitude (D): 2.0, Preoperative steep axis (°): 90.0, Postoperative magnitude (D): 1.0, Postoperative steep axis (°): 90.0 → 1.0 D
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC3754433/) · [Related study](https://pmc.ncbi.nlm.nih.gov/articles/PMC13804703/)
+
+### [Munnerlyn depth estimate](./munnerlyn/)
+
+Magnitude × diameter² ÷ 3
+
+Myopic correction magnitude (D): 4.0, Optical zone diameter (mm): 6.0 → 48.0 µm
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC11790861/) · [Related study](https://pmc.ncbi.nlm.nih.gov/articles/PMC7856965/)
+
+### [IOL prediction error](./iol-error/)
+
+Postoperative SE − predicted SE
+
+Postoperative SE (D): -0.75, Predicted SE (D): -0.25 → -0.5 D
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC13225474/) · [Related study](https://pmc.ncbi.nlm.nih.gov/articles/PMC4828549/)
+
+### [Endothelial cell loss](./endothelial-loss/)
+
+100 × (baseline − follow-up) ÷ baseline
+
+Baseline density (cells/mm²): 2500.0, Follow-up density (cells/mm²): 2250.0 → 10.0 %
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC3334211/) · [Related study](https://pmc.ncbi.nlm.nih.gov/articles/PMC6090136/)
+
+### [Mean ocular perfusion pressure](./mopp/)
+
+⅔ × [diastolic + (systolic − diastolic) ÷ 3] − IOP
+
+Systolic BP (mmHg): 120.0, Diastolic BP (mmHg): 75.0, Intraocular pressure (mmHg): 15.0 → 45.0 mmHg
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC2662722/) · [Related study](https://pmc.ncbi.nlm.nih.gov/articles/PMC13802815/)
+
+### [Cup–disc asymmetry](./cup-disc/)
+
+Absolute difference in vertical ratios
+
+Right vertical CDR (ratio): 0.6, Left vertical CDR (ratio): 0.35 → 0.25 ratio
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC5583682/) · [Related study](https://pmc.ncbi.nlm.nih.gov/articles/PMC1705623/)
+
+### [Axial length to radius](./al-cr/)
+
+Axial length ÷ mean radius
+
+Axial length (mm): 24.0, Mean corneal radius (mm): 8.0 → 3.0 ratio
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC12358280/) · [Related study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10123270/)
+
+### [OCTA lateral scale](./octa-scale/)
+
+3.382 × 0.01306 × (axial length − 1.82) × nominal length
+
+Axial length (mm): 24.46, Nominal scan length (mm): 3.0 → 3.0 mm
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC7829168/) · [Related study](https://pmc.ncbi.nlm.nih.gov/articles/PMC11297304/)
+
+### [Prentice prism magnitude](./prentice/)
+
+Absolute power × decentration in mm ÷ 10
+
+Meridional power (D): -5.0, Decentration (mm): 4.0 → 2.0 Δ
+
+[Method](https://pmc.ncbi.nlm.nih.gov/articles/PMC4252047/) · [Related study](https://pmc.ncbi.nlm.nih.gov/articles/PMC12501063/)

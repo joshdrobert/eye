@@ -16,10 +16,13 @@ function field([label,min,max,example],i){
 }
 function raw(i){return $('v'+i)?.value??document.querySelector('[name=v'+i+']:checked')?.value??''}
 function set(i,v){if($('v'+i))$('v'+i).value=v;else document.querySelectorAll('[name=v'+i+']').forEach(e=>e.checked=String(v)===e.value)}
-function cross(name,[a,b,c]){
+function cross(name,[a,b,c,d,e,f]){
+ if(active===11&&(a<=b))return "Systolic pressure must exceed diastolic pressure."
+
  if(name.startsWith('LASIK')&&b+c>=a)return 'Flap and ablation together must be thinner than the cornea.'
  return ''
 }
+functions[5]=(a,b)=>b%90===45?0:-a*Math.cos(b*Math.PI/90)/2
 function calculate(){
  version++;$('fields').inert=demo;if($('quick'))$('quick').inert=demo;$('breakdown').replaceChildren();$('mode').hidden=!demo;$('clear').textContent=demo?'Start blank':'Clear';last=null;transfer=null;$('copy').disabled=true;$('copy').textContent='Copy result';$('pair').hidden=true;$('value').textContent='';$('summary').textContent=''
  const nums=[];let error='',missing=0
@@ -45,7 +48,8 @@ function calculate(){
 }
 function show(idx,carry){
  active=idx;current=models[idx];
- $('second').href='https://pubmed.ncbi.nlm.nih.gov/'+refs[idx][0]+'/';$('second').textContent=refs[idx][1]+' ↗';$('steps').textContent=tips[idx];$('focusLabel').textContent=groups[idx];demo=carry?.demo??false;const m=current
+ if(current.second){$('second').href=current.second;$('second').textContent=current.secondName+' ↗';$('steps').textContent=current.method;$('focusLabel').textContent=current.group}
+ else {$('second').href='https://pubmed.ncbi.nlm.nih.gov/'+refs[idx][0]+'/';$('second').textContent=refs[idx][1]+' ↗';$('steps').textContent=tips[idx];$('focusLabel').textContent=groups[idx]}demo=carry?.demo??false;const m=current
  picker.forEach((e,i)=>i===idx?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'))
  document.title=m.name+' · '+specialty
  $('title').textContent=m.name;$('purpose').textContent=m.purpose;$('hint').textContent=m.limit
@@ -93,6 +97,19 @@ function explain([a,b,c,d,e,f,g,h],r){
  case 'Spherical equivalent':body=facts(['Sphere',fmt(a)+' D'],['Half cylinder',fmt(b/2)+' D']);break
  case 'Snellen to logMAR':body=facts(['Snellen',fmt(a)+' / '+fmt(b)],['Decimal acuity',fmt(a/b)]);break
  case 'LASIK residual stromal bed':case 'LASIK percent tissue altered':body=segments([b,c,a-b-c],'Flap, ablation and remaining bed')+facts(['Flap',fmt(b)+' µm'],['Ablation',fmt(c)+' µm'],['Bed',fmt(a-b-c)+' µm']);break
+ }
+ if(active>=5){
+ const v=[a,b,c,d,e,f]
+ const details=current.fields.map(([lab],i)=>[lab,fmt(v[i])])
+ if(current.slug==='power-vectors')details.unshift(['J45',fmt(b%90===0?0:-a*Math.sin(b*Math.PI/90)/2)+' D'])
+ if(current.slug==='tip-apex')details.unshift(['Corrected AP',fmt(a*e/c)+' mm'],['Corrected lateral',fmt(b*e/d)+' mm'])
+ if(current.slug==='iol-error')details.unshift(['Absolute error',fmt(Math.abs(r))+' D'])
+ if(current.slug==='mopp')details.unshift(['Mean arterial pressure',fmt((a+2*b)/3)+' mmHg'])
+ if(current.slug==='finger-tam')details.unshift(['Active flexion',fmt(a+b+c)+'°'],['Total deficit',fmt(d+e+f)+'°'])
+ if(current.slug==='cup-disc')details.unshift(['Larger ratio',a===b?'Equal':a>b?'Right':'Left'])
+ if(current.slug==='lip-height')details.unshift(['Repaired − unaffected',fmt(a-b)+' mm'])
+ if(current.slug==='octa-scale')details.unshift(['Linear factor',fmt(r/b)+' ×'])
+ body=facts(...details)
  }
  box.innerHTML=body
 }

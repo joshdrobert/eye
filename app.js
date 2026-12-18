@@ -1,13 +1,14 @@
 'use strict';
+const refs=[[36943975, "Understanding spherical equivalent"], [22913870, "Repeatability of Snellen and ETDRS measurements"], [35858196, "Predicting versus measuring tissue alteration"], [30690129, "Validation of percent tissue altered as a risk factor"], [19278459, "Spectacle and contact lens optics"]],tips=["Use both signed powers from one eye. Enter zero cylinder explicitly for a spherical lens. Axis is outside the scope of this summary.", "Use the chart distance as the numerator. A fraction of 6/12 represents the same ratio as 20/40. Keep the chart type in the record when comparing visits.", "Enter all three thicknesses in micrometres for one eye. Identify whether the flap thickness was measured or planned. Carry the same values to the tissue percentage.", "Use preoperative central corneal thickness for the denominator. Keep planned and measured thicknesses separate. Review the remaining bed with the paired calculation.", "Enter signed power for one meridian. Use the measured distance between the back of the spectacle lens and the corneal vertex. Changing the sign changes the direction of the correction."],groups=["Refraction", "Visual acuity", "LASIK \u00b7 thickness", "LASIK \u00b7 proportion", "Refraction \u00b7 vertex"]
 const $=id=>document.getElementById(id)
 const picker=[...document.querySelectorAll('.picker a')]
 let current, last, demo=false, transfer,active,version=0
 const rounds=(n,d=3)=>n===0?'0':Math.abs(n)<.001?Number(n.toPrecision(3)).toString():Number(n.toFixed(d)).toString()
-const choices=(name,i)=>name==='CHA₂DS₂-VA'&&i===2?['Under 65','65–74','75 or older']:name==='Duke treadmill score'&&i===2?['None','Nonlimiting','Exercise-limiting']:null
+const choices=()=>null
 function field([label,min,max,example],i){
  const k='v'+i,opt=choices(current.name,i)
  const unit=label.match(/ \(([^()]+)\)$/)?.[1]||''
- const title=opt?(current.name==='CHA₂DS₂-VA'?'Age (years)':'Angina during exercise'):label.replace(/ \([^()]+\)$/,'')
+ const title=label.replace(/ \([^()]+\)$/,'')
  if(unit==='yes/no')return '<div class="field" role="group" aria-labelledby="label'+i+'"><span id="label'+i+'">'+title+'</span><div class="switch">'+['No','Yes'].map((x,j)=>'<label><input type="radio" name="'+k+'" value="'+j+'">'+x+'</label>').join('')+'</div></div>'
  if(opt)return '<label class="field">'+title+'<span class="control"><select id="'+k+'"><option value="">Choose</option>'+opt.map((x,j)=>'<option value="'+j+'">'+x+'</option>').join('')+'</select></span></label>'
  const integer=unit==='integer'
@@ -43,7 +44,8 @@ function calculate(){
  if(current.name.startsWith('LASIK'))pair(5-active,nums,active===2?'Calculate percent tissue altered':'Calculate residual bed')
 }
 function show(idx,carry){
- active=idx;current=models[idx];demo=carry?.demo??false;const m=current
+ active=idx;current=models[idx];
+ $('second').href='https://pubmed.ncbi.nlm.nih.gov/'+refs[idx][0]+'/';$('second').textContent=refs[idx][1]+' ↗';$('steps').textContent=tips[idx];$('focusLabel').textContent=groups[idx];demo=carry?.demo??false;const m=current
  picker.forEach((e,i)=>i===idx?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'))
  document.title=m.name+' · '+specialty
  $('title').textContent=m.name;$('purpose').textContent=m.purpose;$('hint').textContent=m.limit
@@ -55,10 +57,10 @@ function show(idx,carry){
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('work').animate([{opacity:.98,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],{duration:240})
 }
 function route(){
- const id=Math.max(0,models.findIndex(m=>'#'+m.slug===location.hash))
+ const id=models.findIndex(m=>location.hash?'#'+m.slug===location.hash:location.pathname.split('/').includes(m.slug));if(id<0)return show(Number(document.body.dataset.tool))
  const carry=transfer?.id===id&&transfer?.selected?transfer:null;show(id,carry)
 }
-$('pair').onclick=()=>{if(transfer){transfer.selected=true;location.hash=models[transfer.id].slug}}
+$('pair').onclick=()=>{if(transfer){transfer.selected=true;try{history.pushState(null,'',picker[transfer.id].href);route();$('title').focus()}catch{history.pushState(null,'','#'+models[transfer.id].slug);route()}}}
 $('example').onclick=()=>{current.fields.forEach((f,i)=>set(i,f[3]));demo=true;calculate()}
 $('clear').onclick=()=>{show(active);$('fields').querySelector('input,select')?.focus({preventScroll:true})}
 $('fields').oninput=()=>{calculate()}
@@ -67,7 +69,7 @@ $('copy').onclick=async()=>{
  const v=version,text=(demo?'Example · ':'')+current.name+' — '+last+'\n'+current.fields.map(([l],i)=>l+' '+(l.includes('yes/no')?(raw(i)==='1'?'Yes':'No'):$('v'+i)?.selectedOptions?.[0]?.textContent??raw(i))).join(' · ')+'\n'+current.url
  try{await navigator.clipboard.writeText(text);if(v===version)$('copy').textContent='Copied'}catch{if(v===version){const range=document.createRange();range.selectNodeContents($('readout'));getSelection().removeAllRanges();getSelection().addRange(range);$('copy').textContent='Select and copy'}}
 }
-addEventListener('hashchange',()=>{route();$('title').focus({preventScroll:true});if(innerWidth<761)$('work').scrollIntoView({block:'start'})})
+addEventListener('popstate',()=>{if(!location.hash)route()});addEventListener('hashchange',()=>{route();$('title').focus({preventScroll:true});if(innerWidth<761)$('work').scrollIntoView({block:'start'})})
 addEventListener('pageshow',e=>{if(e.persisted)show(active)})
 route()
 
@@ -87,6 +89,7 @@ function explain([a,b,c,d,e,f,g,h],r){
  const marks=n=>'<div class="marks">'+Array.from({length:n},(_,i)=>'<span class="'+(i<r?'on':'')+'">'+(i+1)+'</span>').join('')+'</div>'
  let body=''
  switch(current.name){
+ case 'Vertex distance conversion':body=facts(['Spectacle plane',fmt(a)+' D'],['Power change',fmt(r-a)+' D'],['Vertex distance',fmt(b)+' mm']);break
  case 'Spherical equivalent':body=facts(['Sphere',fmt(a)+' D'],['Half cylinder',fmt(b/2)+' D']);break
  case 'Snellen to logMAR':body=facts(['Snellen',fmt(a)+' / '+fmt(b)],['Decimal acuity',fmt(a/b)]);break
  case 'LASIK residual stromal bed':case 'LASIK percent tissue altered':body=segments([b,c,a-b-c],'Flap, ablation and remaining bed')+facts(['Flap',fmt(b)+' µm'],['Ablation',fmt(c)+' µm'],['Bed',fmt(a-b-c)+' µm']);break

@@ -70,13 +70,16 @@ $('clear').onclick=()=>{show(active);$('fields').querySelector('input,select')?.
 $('fields').oninput=()=>{calculate()}
 $('copy').onclick=async()=>{
  if(last===null)return
- const v=version,text=(demo?'Example · ':'')+current.name+' — '+last+'\n'+current.fields.map(([l],i)=>l+' '+(l.includes('yes/no')?(raw(i)==='1'?'Yes':'No'):$('v'+i)?.selectedOptions?.[0]?.textContent??raw(i))).join(' · ')+'\n'+current.url
+ const v=version,text=(demo?'Example · ':'')+current.name+' — '+last+(current.slug==='power-vectors'?' · '+rounds(oblique(Number(raw(0).replace('−','-')),Number(raw(1))))+' D · J45':'')+'\n'+current.fields.map(([l],i)=>l+' '+(l.includes('yes/no')?(raw(i)==='1'?'Yes':'No'):$('v'+i)?.selectedOptions?.[0]?.textContent??raw(i))).join(' · ')+'\n'+current.url
  try{await navigator.clipboard.writeText(text);if(v===version)$('copy').textContent='Copied'}catch{if(v===version){const range=document.createRange();range.selectNodeContents($('readout'));getSelection().removeAllRanges();getSelection().addRange(range);$('copy').textContent='Select and copy'}}
 }
 addEventListener('popstate',()=>{if(!location.hash)route()});addEventListener('hashchange',()=>{route();$('title').focus({preventScroll:true});if(innerWidth<761)$('work').scrollIntoView({block:'start'})})
 addEventListener('pageshow',e=>{if(e.persisted)show(active)})
 route()
 
+function oblique(cylinder,axis){
+ return axis%90===0?0:-cylinder*Math.sin(axis*Math.PI/90)/2
+}
 function explain([a,b,c,d,e,f,g,h],r){
  const box=$('breakdown'),fmt=x=>rounds(x,3)
  const facts=(...pairs)=>pairs.map(([l,v])=>'<div class="fact"><span>'+l+'</span><b>'+v+'</b></div>').join('')
@@ -101,7 +104,7 @@ function explain([a,b,c,d,e,f,g,h],r){
  if(active>=5){
  const v=[a,b,c,d,e,f]
  const details=current.fields.map(([lab],i)=>[lab,fmt(v[i])])
- if(current.slug==='power-vectors')details.unshift(['J45',fmt(b%90===0?0:-a*Math.sin(b*Math.PI/90)/2)+' D'])
+ if(current.slug==='power-vectors')details.unshift(['J45',fmt(oblique(a,b))+' D'])
  if(current.slug==='tip-apex')details.unshift(['Corrected AP',fmt(a*e/c)+' mm'],['Corrected lateral',fmt(b*e/d)+' mm'])
  if(current.slug==='iol-error')details.unshift(['Absolute error',fmt(Math.abs(r))+' D'])
  if(current.slug==='mopp')details.unshift(['Mean arterial pressure',fmt((a+2*b)/3)+' mmHg'])
@@ -110,6 +113,10 @@ function explain([a,b,c,d,e,f,g,h],r){
  if(current.slug==='lip-height')details.unshift(['Repaired − unaffected',fmt(a-b)+' mm'])
  if(current.slug==='octa-scale')details.unshift(['Linear factor',fmt(r/b)+' ×'])
  body=facts(...details)
+ }
+ if(current.slug==='power-vectors'){
+  const j=oblique(a,b),scale=43/Math.max(0.5,Math.abs(a)/2),x=94+r*scale,y=65-j*scale
+  body='<svg role="img" aria-label="Power vector plot. J0 horizontal, J45 vertical. Ring at '+fmt(43/scale)+' diopters." viewBox="0 0 188 134" style="display:block;width:min(100%,240px);margin:auto;color:inherit"><circle cx="94" cy="65" r="43" fill="none" stroke="currentColor" opacity=".32"/><path d="M37 65H151M94 15V115" stroke="currentColor" opacity=".35"/><g fill="currentColor" font-size="10" text-anchor="middle"><text x="94" y="11">+J45</text><text x="94" y="126">−J45</text><text x="166" y="68">+J0</text><text x="22" y="68">−J0</text></g><path d="M94 65L'+x+' '+y+'" stroke="currentColor" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="4" fill="currentColor"/></svg>'+facts(['Ring radius',fmt(43/scale)+' D'])+body
  }
  box.innerHTML=body
 }
